@@ -12,13 +12,17 @@ const userStore = createSlice({
   name: 'user',
   // 数据状态
   initialState: {
-    token: '',
+    //优先从本地去获取数据
+    token: localStorage.getItem('token_key') || '',
     userInfo: {}
   } as UserState,
   // 同步修改方法
   reducers: {
     setToken (state, action: PayloadAction<string>) {
+      //登录redux
       state.token = action.payload
+      //登录成功后，将token存储到本地存储
+      localStorage.setItem('token_key', action.payload)
     },
     setUserInfo (state, action: PayloadAction<any>) {
       state.userInfo = action.payload
