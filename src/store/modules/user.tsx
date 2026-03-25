@@ -1,6 +1,9 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
-import { http } from '@/utils'
 import type { Dispatch } from 'redux'
+import { setToken as _setToken, getToken, clearToken } from '@/utils/token'
+import { loginAPI, getUserInfoAPI } from '@/apis/user'
+
+
 
 // 定义用户信息和 Token 的类型
 interface UserState {
@@ -13,7 +16,7 @@ const userStore = createSlice({
   // 数据状态
   initialState: {
     //优先从本地去获取数据
-    token: localStorage.getItem('token_key') || '',
+    token: getToken() || '',
     userInfo: {}
   } as UserState,
   // 同步修改方法
@@ -22,16 +25,22 @@ const userStore = createSlice({
       //登录redux
       state.token = action.payload
       //登录成功后，将token存储到本地存储
-      localStorage.setItem('token_key', action.payload)
+      _setToken(state.token)
     },
     setUserInfo (state, action: PayloadAction<any>) {
       state.userInfo = action.payload
+    },
+    clearUserInfo (state) {
+      state.token = ''
+      state.userInfo = {}
+      // 登录成功后，将token存储到本地存储
+      clearToken()
     }
   }
 })
 
 // 解构出actionCreater
-const { setToken, setUserInfo } = userStore.actions
+const { setToken, setUserInfo, clearUserInfo } = userStore.actions
 
 // 获取reducer函数
 const userReducer = userStore.reducer
@@ -39,12 +48,21 @@ const userReducer = userStore.reducer
 // 异步方法封装
 const fetchLogin = (loginForm: { mobile: string; code: string }) => {
   return async (dispatch: Dispatch) => {
-    const res = await http.post('/authorizations', loginForm)
+    const res = await loginAPI(loginForm)
     // 登录成功后设置 token
     dispatch(setToken(res.data.token))
   }
 }
 
-export { setToken, setUserInfo, fetchLogin }
+// 异步方法封装
+const fetchUserInfo = () => {
+  return async (dispatch: Dispatch) => {
+    const res = await getUserInfoAPI()
+    // 登录成功后设置 token
+    dispatch(setUserInfo(res.data))
+  }
+}
+
+export { setToken, setUserInfo, fetchLogin, fetchUserInfo, clearUserInfo }
 
 export default userReducer

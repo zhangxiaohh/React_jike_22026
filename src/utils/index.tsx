@@ -1,3 +1,3 @@
 import { http } from './request'
-export { http }
-
+import { setToken, getToken, clearToken } from './token'
+export { http , setToken, getToken, clearToken } 
